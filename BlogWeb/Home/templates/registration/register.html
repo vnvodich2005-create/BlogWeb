@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Register</title>
+  <link rel="stylesheet" href="{% static 'Home/css/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <div class="auth-panel">
+      <h1>Đăng ký</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+          <button type="submit" class="btn">Đăng ký</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Minimal requirements - please run `pip freeze > requirements.txt` locally to capture exact versions
+Django>=5.2
+gunicorn
+whitenoise
+dj-database-url
+psycopg2-binary
+Pillow
+python-dotenv

@@ -1,0 +1,18 @@
+{% load static %}
+<div class="notif-dropdown">
+  {% if notifications %}
+    <ul class="notif-list">
+      {% for n in notifications %}
+        <li class="notif-item">
+          <a href="{% url 'post_detail' slug=n.post.slug %}#comment-{{ n.id }}" class="notif-link">
+            <div class="notif-meta small"><strong>{{ n.name }}</strong> &middot; {{ n.created_at|date:"Y-m-d H:i" }}</div>
+            <div class="notif-body">{{ n.body|truncatechars:100 }}</div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="notif-footer small"><a href="#">Xem tất cả</a></div>
+  {% else %}
+    <div class="notif-empty small">Chưa có thông báo.</div>
+  {% endif %}
+</div>

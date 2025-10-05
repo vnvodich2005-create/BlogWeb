@@ -1,0 +1,263 @@
+{% load static user_extras %}
+{% load notifications %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ post.title }}</title>
+  <link rel="stylesheet" href="{% static 'Home/css/style.css' %}">
+  <style>
+    /* Structural indent for grouped replies */
+    .replies{ margin-left: 68px; }
+    @media (max-width: 520px){ .replies{ margin-left: 44px; } }
+  </style>
+  </head>
+<body>
+  <header id="topbar">
+    <div class="container">
+      <h1 class="logo"><a href="/">Blog</a></h1>
+      <nav class="main-nav">
+        <a href="{% url 'category_detail' slug=post.category.slug %}" class="btn secondary" onclick="if(history.length>1){history.back();return false;}" aria-label="Quay lại">← Quay lại</a>
+        <a href="/">Trang chủ</a>
+        <a href="{% url 'category_detail' slug=post.category.slug %}">{{ post.category.name }}</a>
+        {% if request.user.is_authenticated %}
+        <div class="header-notifications">
+          {% notifications_count as count %}
+          <button id="notif-toggle" class="btn" aria-expanded="false">🔔
+            {% if count > 0 %}
+              <span class="notif-badge">{{ count }}</span>
+            {% endif %}
+          </button>
+          {% notifications_dropdown %}
+        </div>
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="btn" style="padding:6px 8px">Đăng xuất</button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}?next={% url 'post_detail' slug=post.slug %}">Đăng nhập</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <div class="container content post-page">
+    <main class="main">
+      <section class="thread-post full-bleed">
+        <div class="thread-header">
+          <h1 class="thread-title">
+            {{ post.title }}
+            {% if post.status %}
+              <span class="status-badge {{ post.status|status_badge_class }}" style="margin-left:8px;font-size:0.8rem;">{{ post.status|status_label }}</span>
+            {% endif %}
+            {% if post.created_at|is_recent %}
+              <span class="badge-new">New</span>
+            {% endif %}
+          </h1>
+          <div class="thread-meta">bởi <strong>{{ post.author_name }}</strong> &middot; {{ post.created_at|date:"Y-m-d H:i" }}
+            {% if post.content|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+            {% if post.content|has_emoji %}<span class="badge-emoji" title="Có Emoji">Emoji</span>{% endif %}
+          </div>
+          {% if request.user.is_authenticated and request.user.username == post.author_name %}
+          <div class="kebab-menu" role="group" aria-label="Tùy chọn bài viết">
+            <button class="kebab-toggle" aria-haspopup="true" aria-expanded="false" title="Tùy chọn">⋮</button>
+            <div class="kebab-dropdown" role="menu">
+              <a role="menuitem" href="{% url 'post_edit' slug=post.slug %}">Sửa</a>
+              <a role="menuitem" class="danger" href="{% url 'post_delete' slug=post.slug %}">Xóa</a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="thread-body">
+          <aside class="poster-col">
+            {% with user_obj=post.author_name|default_if_none:"" %}
+              {% if user_obj %}
+                {% with user_obj|user_by_username as u %}
+                  {% if u and u.profile.avatar %}
+                    <div class="avatar large"><img src="{{ u.profile.avatar.url }}" alt="{{ post.author_name }}"/></div>
+                    <div class="poster-name">{{ post.author_name }}</div>
+                    <div class="poster-sub">{{ u.profile.bio|default:"" }}</div>
+                  {% else %}
+                    <div class="avatar large">{{ post.author_name|slice:":1"|upper }}</div>
+                    <div class="poster-name">{{ post.author_name }}</div>
+                  {% endif %}
+                {% endwith %}
+              {% else %}
+                <div class="avatar large">{{ post.author_name|slice:":1"|upper }}</div>
+                <div class="poster-name">{{ post.author_name }}</div>
+              {% endif %}
+            {% endwith %}
+          </aside>
+          <div class="content-col">
+            {% if post.image %}
+            <div class="post-image">
+              <img src="{{ post.image.url }}" alt="{{ post.title }}">
+            </div>
+            {% endif %}
+            <div class="post-content">{{ post.content|render_content }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="comments" style="margin-top:18px">
+        <h3>Bình luận ({{ comments|length }})</h3>
+        <div class="comments-list">
+          {% for c in comments %}
+          <div class="comment{% if c.name == post.author_name %} author{% endif %}" id="comment-{{ c.id }}">
+            <div class="poster-col small">
+              {% with c.name|user_by_username as u %}
+                {% if u and u.profile.avatar %}
+                  <div class="avatar"><img src="{{ u.profile.avatar.url }}" alt="{{ c.name }}"/></div>
+                {% else %}
+                  <div class="avatar">{{ c.name|slice:":1"|upper }}</div>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="comment-body">
+              <div class="meta">
+                <span class="comment-number">#{{ forloop.counter }}</span>
+                <strong>{{ c.name }}</strong>
+                {% if c.name == post.author_name %}<span class="badge badge-author" title="Chủ thớt">Chủ thớt</span>{% endif %}
+                &middot; {{ c.created_at|date:"Y-m-d H:i" }}
+                {% if c.created_at|is_recent %}<span class="badge-new">New</span>{% endif %}
+                {% if c.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+              </div>
+              <div class="comment-content">{{ c.body|render_content }}</div>
+              <div class="post-actions">
+                <a class="action-link" href="#">Report</a>
+                <a class="action-link" href="#" data-like>Ưng</a>
+                <a class="action-link" href="#" data-quote data-comment-id="{{ c.id }}" data-author="{{ c.name }}">Quote</a>
+                <a class="action-link" href="#" data-reply data-author="{{ c.name }}">Reply</a>
+              </div>
+              {% if request.user.is_authenticated %}
+                {% if request.user.username == post.author_name or request.user.username == c.name %}
+                <div class="form-actions" style="margin-top:6px">
+                  <a class="btn danger" href="{% url 'comment_delete' id=c.id %}">Xóa bình luận</a>
+                </div>
+                {% endif %}
+              {% endif %}
+
+              <div class="replies">
+                {% for r in c.replies.all %}
+                <div class="comment reply{% if r.name == post.author_name %} author{% endif %}" id="comment-{{ r.id }}">
+                  <div class="poster-col small">
+                    {% with r.name|user_by_username as ru %}
+                      {% if ru and ru.profile.avatar %}
+                        <div class="avatar"><img src="{{ ru.profile.avatar.url }}" alt="{{ r.name }}"/></div>
+                      {% else %}
+                        <div class="avatar">{{ r.name|slice:":1"|upper }}</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+                  <div class="comment-body">
+                    <div class="meta">
+                      <strong>{{ r.name }}</strong>
+                      {% if r.name == post.author_name %}<span class="badge badge-author" title="Chủ thớt">Chủ thớt</span>{% endif %}
+                      &middot; {{ r.created_at|date:"Y-m-d H:i" }}
+                      {% if r.created_at|is_recent %}<span class="badge-new">New</span>{% endif %}
+                      {% if r.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+                    </div>
+                    <div class="comment-content">{{ r.body|render_content }}</div>
+                    <div class="post-actions">
+                      <a class="action-link" href="#">Report</a>
+                      <a class="action-link" href="#" data-like>Ưng</a>
+                      <a class="action-link" href="#" data-quote data-comment-id="{{ r.id }}" data-author="{{ r.name }}">Quote</a>
+                      <a class="action-link" href="#" data-reply data-author="{{ r.name }}">Reply</a>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+
+                {% if request.user.is_authenticated %}
+                <details class="reply-toggle">
+                  <summary class="visually-hidden">Trả lời</summary>
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" value="{{ c.id }}" />
+                    <div class="comment-form">
+                      <div class="comment-composer">
+                        {{ form.non_field_errors }}
+                        <div class="composer-left">
+                          <!-- avatar column left is provided by surrounding markup -->
+                        </div>
+                        <div class="composer-body">
+                          <label class="small visually-hidden">Nội dung</label>
+                          <div class="composer-toolbar" aria-hidden="true" style="margin-bottom:6px">
+                            <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
+                            <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
+                          </div>
+                          {{ form.body }}
+                        </div>
+                        <div class="composer-actions">
+                          <button type="submit" class="btn primary btn-send">Gửi</button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </details>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="excerpt">Chưa có bình luận.</p>
+          {% endfor %}
+        </div>
+
+        <hr />
+        {% if request.user.is_authenticated %}
+        <div class="comment new-comment">
+          <div class="poster-col small">
+            {% with request.user as u %}
+              {% if u.profile.avatar %}
+                <div class="avatar"><img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}"/></div>
+              {% else %}
+                <div class="avatar">{{ u.username|slice:":1"|upper }}</div>
+              {% endif %}
+            {% endwith %}
+          </div>
+          <div class="comment-body">
+            <form method="post" id="comment-form">
+              {% csrf_token %}
+              <div class="comment-form">
+                <div class="comment-composer">
+                  {{ form.non_field_errors }}
+                  <div class="composer-left">
+                    <!-- avatar sits in the poster-col column -->
+                  </div>
+                  <div class="composer-body">
+                    <label class="small visually-hidden">Bình luận</label>
+                    <div class="composer-toolbar" aria-hidden="true" style="margin-bottom:6px">
+                      <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
+                      <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
+                    </div>
+                    {{ form.body }}
+                  </div>
+                  <div class="composer-actions">
+                    <button type="submit" class="btn primary btn-send">Gửi</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <p class="small">Bạn phải <a href="{% url 'login' %}?next={% url 'post_detail' slug=post.slug %}">đăng nhập</a> để bình luận. Hoặc <a href="{% url 'register' %}">đăng ký</a>.</p>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p class="small">&copy; BlogWeb thắng đẹp giai</p>
+    </div>
+  </footer>
+  <script src="{% static 'Home/js/gif-picker.js' %}"></script>
+  <script src="{% static 'Home/js/emoji-picker.js' %}"></script>
+  <script src="{% static 'Home/js/post-ui.js' %}"></script>
+  <script src="{% static 'Home/js/notifications-toggle.js' %}"></script>
+</body>
+</html>
