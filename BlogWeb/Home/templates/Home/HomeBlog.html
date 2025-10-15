@@ -1,312 +1,353 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang chủ Blog</title>
-    {% load static %}
-    {% load notifications %}
-    {% load user_extras %}
-    <link rel="stylesheet" href="{% static 'Home/css/style.css' %}">
-    {# bỏ script 404 #}
-</head>
-<body{% if request.user.is_authenticated and request.user.is_staff %} class="admin-shift"{% endif %}>
-    <header id="topbar">
-        <div class="container">
-            <h1 class="logo"><a href="/">Blog</a></h1>
-            <nav class="main-nav">
-                <a href="/">Trang chủ</a>
-              
-                <a href="/about">Giới thiệu</a>
-                <a href="/contact">Liên hệ</a>
-                <form method="get" action="" class="header-search" style="display:inline-block;margin-left:12px">
-                    <input type="search" name="q" placeholder="Tìm bài, tác giả, từ khoá..." value="{{ q|default:'' }}" aria-label="Tìm" />
-                    <button type="submit" class="btn">🔎</button>
-                </form>
-                                                {% if request.user.is_authenticated %}
-                                                                                                                                <div class="header-notifications">
-                                                                                                                                    {% notifications_count as count %}
-                                                                                                                                    <button id="notif-toggle" class="btn" aria-expanded="false">🔔
-                                                                                                                                        {% if count > 0 %}
-                                                                                                                                            <span class="notif-badge">{{ count }}</span>
-                                                                                                                                        {% endif %}
-                                                                                                                                    </button>
-                                                                                                                                    {% notifications_dropdown %}
-                                                                                                                                </div>
-                                                                                                                                <a href="{% url 'edit_profile' %}" class="header-profile">
-                                                                                                    {% if request.user.profile and request.user.profile.avatar %}
-                                                                                                        <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="header-avatar" />
-                                                                                                    {% else %}
-                                                                                                        <div class="header-avatar-fallback">{{ request.user.username|slice:":1"|upper }}</div>
-                                                                                                    {% endif %}
-                                                                                                </a>
-                                                                                                <span class="small">Xin chào, {{ request.user.username }}</span>
-                                                                                                <form method="post" action="{% url 'logout' %}" style="display:inline">
-                                                                                                        {% csrf_token %}
-                                                                                                        <button type="submit" class="btn" style="padding:6px 8px">Đăng xuất</button>
-                                                                                                </form>
-                                                                                {% else %}
-                    <a href="{% url 'login' %}?next={% url 'home' %}">Đăng nhập</a>
-                    <a href="{% url 'register' %}">Đăng ký</a>
-                {% endif %}
-            </nav>
+{% extends 'Home/base.html' %}
+{% load static %}
+{% load user_extras %}
+
+{% block title %}Trang chủ Blog{% endblock %}
+
+{% block content %}
+
+<!-- Enhanced Search Results - Outside of grid -->
+{% if search_results %}
+<section class="search-results-full reveal" style="margin-bottom: 32px;">
+    <div class="search-header" style="background: var(--gradient-primary); color: white; padding: 16px 20px; border-radius: var(--card-radius) var(--card-radius) 0 0; text-align: center; position: relative;">
+        <h3 style="margin: 0 0 6px; font-size: 20px; font-weight: 800;">🔍 Kết quả tìm kiếm</h3>
+        <p style="margin: 0; opacity: 0.9; font-size: 14px;">Tìm thấy <span style="font-weight: 700; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 10px;">{{ search_results.count }}</span> kết quả cho "<span class="text-highlight">{{ q }}</span>"</p>
+        {% if search_results.count > 5 %}
+        <div style="position: absolute; top: 50%; right: 16px; transform: translateY(-50%); font-size: 12px; opacity: 0.8;">
+            ↕️ Cuộn để xem thêm
         </div>
-    </header>
-
-    <div class="container content grid-3col">
-        <aside class="sidebar-left">
-            <section class="box">
-                <h3>Danh mục</h3>
-                <ul style="list-style:none;margin:0;padding:0">
-                    {% for c in categories %}
-                        <li style="padding:8px 0;border-bottom:1px solid var(--border)"><a href="{% url 'category_detail' slug=c.slug %}">🗂️ {{ c.name }}</a></li>
-                    {% empty %}
-                        <li class="small">Chưa có danh mục</li>
-                    {% endfor %}
-                </ul>
-            </section>
-            
-            <section class="box">
-                <h3>Bài viết mới đăng</h3>
-                <ul class="notif-list" style="list-style:none;margin:0;padding:0">
-                    {% for p in recent_posts %}
-                        <li class="notif-item" style="padding:8px 0;border-bottom:1px solid var(--border)">
-                            <a class="notif-link" href="{% url 'post_detail' slug=p.slug %}">
-                                <div style="display:flex;align-items:center;gap:8px">
-                                    {% with p.author_name|user_by_username as u %}
-                                      {% if u and u.profile.avatar %}
-                                        <span class="avatar tiny"><img src="{{ u.profile.avatar.url }}" alt="{{ p.author_name }}" /></span>
-                                      {% else %}
-                                        <span class="avatar tiny">{{ p.author_name|slice:":1"|upper }}</span>
-                                      {% endif %}
-                                    {% endwith %}
-                                    <div style="flex:1">
-                                        <div style="font-weight:700;color:var(--link)">{{ p.title|truncatechars:48 }}</div>
-                                        <div class="small" style="color:var(--muted);margin-top:4px">💬 {{ p.comments.count }} &middot; {{ p.created_at|date:"Y-m-d" }}</div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                    {% empty %}
-                        <li class="small">Chưa có bài mới</li>
-                    {% endfor %}
-                </ul>
-            </section>
-
-            <section class="box">
-                <h3>Được bình luận nhiều</h3>
-                <ul style="list-style:none;margin:0;padding:0">
-                    {% for p in top_commented %}
-                        <li style="padding:8px 0;border-bottom:1px solid var(--border)">
-                            <a href="{% url 'post_detail' slug=p.slug %}" style="text-decoration:none;color:var(--text)">{{ p.title|truncatechars:48 }}</a>
-                            <div class="small" style="color:var(--muted);margin-top:4px">💬 {{ p.comments.count }} &middot; {{ p.created_at|date:"Y-m-d" }}</div>
-                        </li>
-                    {% empty %}
-                        <li class="small">Không có dữ liệu.</li>
-                    {% endfor %}
-                </ul>
-            </section>
-        </aside>
-
-        <main class="main center-feed">
-            {% if request.user.is_authenticated and request.user.is_staff and form %}
-            <div style="margin:10px 0 14px;display:flex;gap:8px;align-items:center">
-                <a href="#" id="toggle-post-form" class="btn" aria-controls="post-form-wrap" aria-expanded="false">📝 Đăng bài</a>
-                <span class="small" style="color:var(--muted)">Chọn đúng danh mục trước khi đăng để bài dễ được tìm thấy.</span>
+        {% endif %}
+    </div>
+    
+    <div class="search-container" style="background: var(--panel); border: 2px solid var(--border); border-top: none; border-radius: 0 0 var(--card-radius) var(--card-radius); overflow-x: auto; overflow-y: hidden; padding: 16px;">
+        <div style="display: flex; gap: 16px; width: max-content;">
+        {% for p in search_results %}
+        <article class="search-result-item hover-lift" style="width: 320px; height: 280px; padding: 16px; border: 2px solid var(--border); border-radius: var(--card-radius); background: var(--panel-2); transition: all var(--transition-fast); flex-shrink: 0; display: flex; flex-direction: column;">
+            <!-- Card Header with Avatar -->
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                <div class="search-avatar hover-rotate">
+                    {% with p.author_name|user_by_username as u %}
+                        {% if u and u.profile.avatar %}
+                            <img src="{{ u.profile.avatar.url }}" alt="{{ p.author_name }}" 
+                                 style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pink); box-shadow: 0 2px 8px rgba(233, 30, 99, 0.2);" />
+                        {% else %}
+                            <div class="avatar animate-pulse-pink" 
+                                 style="width: 36px; height: 36px; border-radius: 50%; background: var(--gradient-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; box-shadow: 0 2px 8px rgba(233, 30, 99, 0.3);">
+                                {{ p.author_name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 2px;">{{ p.author_name }}</div>
+                    <div style="font-size: 11px; color: var(--muted);">📅 {{ p.created_at|date:"d/m/Y" }}</div>
+                </div>
+                {% if p.status %}
+                    <span class="badge status-badge" style="background: var(--gradient-secondary); color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600;">{{ p.status|default:"✨" }}</span>
+                {% endif %}
             </div>
-            <div id="post-form-wrap" class="toggle-form composer">
-                <form method="post" enctype="multipart/form-data">
-                    <button type="button" class="composer-close" aria-label="Đóng">&times;</button>
-                    {% csrf_token %}
-                    {{ form.non_field_errors }}
-                    <div class="composer-header">
-                        <div class="category-select">{{ form.category }}{{ form.category.errors }}</div>
-                        <div class="title-input">{{ form.title }}{{ form.title.errors }}</div>
-                        <div class="status-select">{{ form.status }}{{ form.status.errors }}</div>
+            
+            <!-- Card Body -->
+            <div style="display: flex; flex-direction: column; height: calc(100% - 100px);">
+                <!-- Title -->
+                <h4 style="margin: 0 0 8px; line-height: 1.3;">
+                    <a href="{% url 'post_detail' slug=p.slug %}" class="search-title text-gradient text-truncate-2" 
+                       style="font-weight: 600; font-size: 14px; text-decoration: none; transition: all var(--transition-fast);">
+                        {{ p.title }}
+                    </a>
+                </h4>
+                
+                <!-- Category -->
+                <div style="margin-bottom: 8px;">
+                    <a href="{% url 'category_detail' slug=p.category.slug %}" 
+                       style="color: var(--link); text-decoration: none; font-weight: 500; font-size: 11px; background: var(--panel); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border);">
+                        📂 {{ p.category.name }}
+                    </a>
+                </div>
+                
+                <!-- Post Excerpt -->
+                <div class="search-excerpt text-truncate-4" style="color: var(--text-secondary); line-height: 1.4; margin-bottom: 12px; font-size: 12px; flex: 1;">
+                    {{ p.content|truncatechars:100|safe }}
+                </div>
+                
+                <!-- Card Footer -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                    <div style="font-size: 11px; color: var(--muted);">
+                        💬 {{ p.num_comments|default:0 }} bình luận
                     </div>
-                    <div class="composer-tabs">
-                        <span class="tab active">Discussion</span>
-                        <span class="tab">Poll</span>
+                    <a href="{% url 'post_detail' slug=p.slug %}" class="btn-sm hover-glow" 
+                       style="display: inline-flex; align-items: center; gap: 4px; background: var(--gradient-primary); color: white; padding: 6px 10px; border-radius: 10px; text-decoration: none; font-size: 11px; font-weight: 600; transition: all var(--transition-fast);">
+                        📖 Đọc →
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+            <div class="empty-state" style="text-align: center; padding: 60px 40px; background: var(--panel-2); border-radius: var(--card-radius); width: 320px; height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center; flex-shrink: 0;">
+                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">🔍</div>
+                <h4 style="margin: 0 0 8px; color: var(--text); font-size: 18px;">Không tìm thấy</h4>
+                <p style="margin: 0; color: var(--muted); font-size: 14px; text-align: center;">Thử từ khóa khác</p>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Search Filters -->
+    <div class="search-filters reveal" style="display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 0 0; padding: 16px; background: var(--panel-2); border-radius: var(--card-radius); border: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text);">
+            🎯 Lọc theo:
+        </div>
+        <a href="?q={{ q }}" class="search-filter {% if not request.GET.type %}active{% endif %}">Tất cả</a>
+        <a href="?q={{ q }}&type=recent" class="search-filter {% if request.GET.type == 'recent' %}active{% endif %}">Mới nhất</a>
+        <a href="?q={{ q }}&type=popular" class="search-filter {% if request.GET.type == 'popular' %}active{% endif %}">Phổ biến</a>
+        <a href="?q={{ q }}&type=discussed" class="search-filter {% if request.GET.type == 'discussed' %}active{% endif %}">Nhiều bình luận</a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Modern Blog Layout -->
+<div class="grid-3col">
+    <!-- Left Sidebar -->
+    <aside class="sidebar-left">
+        <div class="box kawaii reveal">
+            <h3 class="kawaii-header text-gradient">✨ Chào mừng!</h3>
+            <p class="small">Khám phá thế giới blog đầy màu sắc với thiết kế hiện đại và trải nghiệm tuyệt vời.</p>
+            <div class="sticker-row">💖 🌸 ✨ 🎀</div>
+        </div>
+
+        <div class="box reveal">
+            <h3>🎵 Đang nghe</h3>
+            <div class="player">
+                <div class="player-cover">🎵</div>
+                <div class="player-meta">
+                    <div class="title">Lo-fi Hip Hop</div>
+                    <div class="small">Chill Beats</div>
+                </div>
+                <div class="player-controls">
+                    <button>⏸️</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="box reveal">
+            <h3>📸 Thư viện</h3>
+            <div class="gallery-grid">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23ff69b4'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>📸</text></svg>" alt="Gallery 1" />
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23e91e63'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>🌸</text></svg>" alt="Gallery 2" />
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23c2185b'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>✨</text></svg>" alt="Gallery 3" />
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23880e4f'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>💖</text></svg>" alt="Gallery 4" />
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23ff1744'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>🎀</text></svg>" alt="Gallery 5" />
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='80'><rect width='100%25' height='100%25' fill='%23000000'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='12'>🌙</text></svg>" alt="Gallery 6" />
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="center-feed">
+        <!-- Hero Section -->
+        <section class="hero reveal panel-hero bg-gradient-primary" style="color: white; text-align: center; padding: 40px 24px;">
+            <h1 class="typing-effect" style="font-size: 32px; margin: 0 0 16px; font-weight: 800;">🌸 Blog Thắng Đẹp Giai 🌸</h1>
+            <p class="text-shimmer" style="font-size: 18px; margin: 0 0 24px; opacity: 0.9;">Khám phá thế giới đầy màu sắc với thiết kế hiện đại</p>
+            <div class="animate-fade-scale" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <a class="btn secondary hover-lift" href="#posts" style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">✨ Bắt đầu đọc</a>
+                <a class="btn secondary hover-lift" href="/about" style="background: rgba(255,255,255,0.2); color: white; border-color: rgba(255,255,255,0.3);">💖 Giới thiệu</a>
+            </div>
+        </section>
+
+        <!-- Admin Post Form -->
+        {% if request.user.is_authenticated and request.user.is_staff and form %}
+        <div class="card p reveal hover-lift" style="margin: 20px 0; background: var(--panel-accent);">
+            <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;">
+                <a href="#" id="toggle-post-form" class="btn primary animate-pulse-pink" aria-controls="post-form-wrap" aria-expanded="false">
+                    ✨ Đăng bài mới
+                </a>
+                <span class="small text-glow" style="color: var(--muted);">Chia sẻ những câu chuyện thú vị của bạn</span>
+            </div>
+        </div>
+        
+        <div id="post-form-wrap" class="toggle-form composer">
+            <form method="post" enctype="multipart/form-data">
+                <button type="button" class="composer-close" aria-label="Đóng">&times;</button>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="composer-header">
+                    <div class="category-select">{{ form.category }}{{ form.category.errors }}</div>
+                    <div class="title-input">{{ form.title }}{{ form.title.errors }}</div>
+                    <div class="status-select">{{ form.status }}{{ form.status.errors }}</div>
+                </div>
+                <div class="composer-tabs">
+                    <span class="tab active">Discussion</span>
+                    <span class="tab">Poll</span>
+                </div>
+                <div class="composer-toolbar" aria-hidden="true">
+                    <button type="button" class="tool" data-action="bold" title="Đậm"><b>B</b></button>
+                    <button type="button" class="tool" data-action="italic" title="Nghiêng"><i>I</i></button>
+                    <button type="button" class="tool" data-action="underline" title="Gạch chân"><u>U</u></button>
+                    <span class="sep"></span>
+                    <button type="button" class="tool" data-action="link" title="Liên kết">⛓</button>
+                    <button type="button" class="tool" data-action="image" title="Hình ảnh">🖼</button>
+                    <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
+                    <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
+                    <button type="button" class="tool" data-action="quote" title="Trích dẫn">❝ ❞</button>
+                    <button type="button" class="tool" data-action="table" title="Bảng">▦</button>
+                    <span class="flex"></span>
+                    <button type="button" class="tool" data-action="preview" title="Xem trước">Preview</button>
+                </div>
+                <div class="composer-editor">
+                    {{ form.content }}
+                    {{ form.content.errors }}
+                    <div class="composer-preview panel-preview" style="display:none;margin-top:12px"></div>
+                </div>
+                <div class="composer-footer">
+                    <div class="field-group" style="margin-top:12px">
+                        <label for="id_image">Ảnh thumbnail (hiển thị trên trang chủ)</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}<div class="field-errors">{{ form.image.errors }}</div>{% endif %}
+                        <div class="hint">Tuỳ chọn. Nếu không chọn, bài viết sẽ dùng ảnh mặc định.</div>
                     </div>
-                    <div class="composer-toolbar" aria-hidden="true">
-                        <button type="button" class="tool" data-action="bold" title="Đậm"><b>B</b></button>
-                        <button type="button" class="tool" data-action="italic" title="Nghiêng"><i>I</i></button>
-                        <button type="button" class="tool" data-action="underline" title="Gạch chân"><u>U</u></button>
-                        <span class="sep"></span>
-                        <button type="button" class="tool" data-action="link" title="Liên kết">⛓</button>
-                        <button type="button" class="tool" data-action="image" title="Hình ảnh">🖼</button>
-                        <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
-                        <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
-                        <button type="button" class="tool" data-action="quote" title="Trích dẫn">❝ ❞</button>
-                        <button type="button" class="tool" data-action="table" title="Bảng">▦</button>
-                        <span class="flex"></span>
-                        <button type="button" class="tool" data-action="preview" title="Xem trước">Preview</button>
+                    <div class="actions" style="margin-top:10px">
+                        <button type="submit" class="btn primary hover-glow">🚀 Đăng bài</button>
+                        <button type="button" class="btn secondary">👀 Xem thử</button>
                     </div>
-                    <div class="composer-editor">
-                        {{ form.content }}
-                        {{ form.content.errors }}
-                        <div class="composer-preview" style="display:none;margin-top:12px;border:1px solid var(--border);padding:12px;border-radius:6px;background:var(--panel-2);"></div>
-                    </div>
-                    <div class="composer-footer">
-                        <div class="field-group" style="margin-top:12px">
-                            <label for="id_image">Ảnh thumbnail (hiển thị trên trang chủ)</label>
-                            {{ form.image }}
-                            {% if form.image.errors %}<div class="field-errors">{{ form.image.errors }}</div>{% endif %}
-                            <div class="hint">Tuỳ chọn. Nếu không chọn, bài viết sẽ dùng ảnh mặc định.</div>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+
+
+        <section id="posts" class="posts-feed">
+            <h2 class="reveal text-gradient" style="margin: 24px 0 16px; font-size: 28px;">✨ Bài viết mới nhất</h2>
+            {% if recent_posts %}
+            <div id="posts" style="display: flex; flex-direction: column; gap: 20px;">
+                {% for p in recent_posts %}
+                <article class="post reveal hover-lift" style="display: flex; gap: 20px; align-items: flex-start;">
+                    <a href="{% url 'post_detail' slug=p.slug %}" style="flex: 0 0 200px;">
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}" alt="{{ p.title }}" class="animate-shimmer" style="width: 100%; height: 140px; object-fit: cover; border-radius: var(--card-radius); border: 2px solid var(--border);"/>
+                        {% else %}
+                            <div class="img-placeholder bg-gradient-secondary" style="width: 100%; height: 140px; border-radius: var(--card-radius); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">📝</div>
+                        {% endif %}
+                    </a>
+                    <div style="flex: 1;">
+                        <div class="badge bg-primary animate-pulse-pink" style="margin-bottom: 8px;">{{ p.category.name }}</div>
+                        <h3 style="margin: 0 0 8px;">
+                            <a href="{% url 'post_detail' slug=p.slug %}" class="text-shimmer" style="font-size: 20px; font-weight: 700; text-decoration: none;">{{ p.title }}</a>
+                        </h3>
+                        <div class="small animate-fade-scale" style="color: var(--muted); margin-bottom: 12px;">
+                            👤 <strong>{{ p.author_name }}</strong> • 📅 {{ p.created_at|date:"d/m/Y" }} • 💬 {{ p.comments.count }} bình luận
                         </div>
-                        <div class="actions" style="margin-top:10px">
-                            <button type="submit" class="btn primary">Đăng bài</button>
-                            <button type="button" class="btn secondary">Xem thử</button>
+                        <p class="excerpt" style="margin: 0; line-height: 1.6;">{{ p.content|truncatechars:180 }}</p>
+                        <div style="margin-top: 12px;">
+                            <a href="{% url 'post_detail' slug=p.slug %}" class="btn primary hover-glow" style="font-size: 12px; padding: 8px 16px;">Đọc tiếp →</a>
                         </div>
                     </div>
-                </form>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center reveal" style="padding: 40px;">
+                <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
+                <p class="text-gradient" style="font-size: 18px;">Chưa có bài viết nào. Hãy là người đầu tiên đăng bài!</p>
             </div>
             {% endif %}
-                        {% if search_results %}
-                        <section class="search-results" style="margin-bottom:18px">
-                                <h3>Kết quả tìm kiếm cho "{{ q }}" ({{ search_results.count }})</h3>
-                                {% for p in search_results %}
-                                        <article class="post search-item" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
-                                                <div class="search-avatar" style="flex:0 0 64px">
-                                                    {% with p.author_name|user_by_username as u %}
-                                                        {% if u and u.profile.avatar %}
-                                                            <img src="{{ u.profile.avatar.url }}" alt="{{ p.author_name }}" style="width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--border)" />
-                                                        {% else %}
-                                                            <div class="avatar tiny">{{ p.author_name|slice:":1"|upper }}</div>
-                                                        {% endif %}
-                                                    {% endwith %}
-                                                </div>
-                                                <div style="flex:1">
-                                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                                                        <a href="{% url 'post_detail' slug=p.slug %}" style="font-weight:700;color:var(--link)">{{ p.title }}</a>
-                                                        {% if p.status %}
-                                                            <span class="status-badge {{ p.status|status_badge_class }}" style="font-size:0.8rem;margin-left:6px">{{ p.status|status_label }}</span>
-                                                        {% endif %}
-                                                    </div>
-                                                    <div class="small" style="color:var(--muted);margin-top:6px">bởi <strong>{{ p.author_name }}</strong> &middot; {{ p.created_at|date:"Y-m-d" }} &middot; 💬 {{ p.comments.count }}</div>
-                                                    <div class="excerpt" style="margin-top:8px">{{ p.content|truncatechars:180 }}</div>
-                                                </div>
-                                        </article>
-                                {% empty %}
-                                        <p class="small">Không tìm thấy kết quả.</p>
-                                {% endfor %}
-                        </section>
-                        {% endif %}
-                <section id="posts" class="posts-feed">
-                    <h2 style="margin-bottom:12px">Bài viết mới</h2>
-                    {% if recent_posts %}
-                        {% for p in recent_posts %}
-                            <article class="post-card" style="display:flex;gap:16px;padding:14px;border-radius:10px;background:#fff;margin-bottom:12px;align-items:flex-start;box-shadow:var(--card-shadow)">
-                                <a href="{% url 'post_detail' slug=p.slug %}" style="flex:0 0 160px;display:block">
-                                    {% if p.image %}
-                                        <img src="{{ p.image.url }}" alt="{{ p.title }}" style="width:160px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />
-                                    {% else %}
-                                        <img alt="{{ p.title }}" style="width:160px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#eef2ff" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='110'><rect width='100%' height='100%' fill='%23eef2ff'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2399a' font-size='14'>No%20Image</text></svg>" />
-                                    {% endif %}
-                                </a>
-                                <div style="flex:1">
-                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                                        <a href="{% url 'post_detail' slug=p.slug %}" style="font-size:1.1rem;font-weight:700;color:var(--link)">{{ p.title }}</a>
-                                        {% if p.status %}
-                                            <span class="status-badge {{ p.status|status_badge_class }}" style="font-size:0.85rem">{{ p.status|status_label }}</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="small" style="color:var(--muted);margin-top:6px">Bởi <strong>{{ p.author_name }}</strong> &middot; {{ p.created_at|date:"Y-m-d" }} &middot; 💬 {{ p.comments.count }}</div>
-                                    <div class="excerpt" style="margin-top:8px">{{ p.content|truncatechars:220 }}</div>
-                                </div>
-                            </article>
-                        {% endfor %}
-                    {% else %}
-                        <p class="small">Chưa có bài viết gần đây.</p>
-                    {% endif %}
-                </section>
-        </main>
-            <aside class="sidebar-right">
-                <section class="box">
-                    <h3>Hồ sơ</h3>
-                    {% if request.user.is_authenticated %}
-                        <div style="display:flex;align-items:center;gap:10px">
-                            {% if request.user.profile and request.user.profile.avatar %}
-                                <img class="header-avatar" src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--border)" />
-                            {% else %}
-                                <div class="header-avatar-fallback" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center">{{ request.user.username|slice:":1"|upper }}</div>
-                            {% endif %}
-                            <div style="flex:1">
-                                <div style="font-weight:800">{{ request.user.username }}</div>
-                                <div class="small" style="color:var(--muted)">{% if request.user.is_staff %}Quản trị viên{% else %}Thành viên{% endif %}</div>
-                            </div>
-                        </div>
-                        <div style="margin-top:10px;">
-                            <div style="display:flex;gap:8px;align-items:center">
-                                <a class="social-item" href="{% if request.user.profile and request.user.profile.facebook %}{{ request.user.profile.facebook }}{% else %}https://facebook.com/yourprofile{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                                    <!-- small FB icon -->
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 12C22 6.48 17.52 2 12 2S2 6.48 2 12c0 4.84 3.44 8.84 7.94 9.8v-6.93H7.9v-2.87h2.04V9.55c0-2.02 1.2-3.13 3.03-3.13.88 0 1.8.16 1.8.16v1.98h-1.01c-.99 0-1.3.62-1.3 1.26v1.5h2.22l-.35 2.87h-1.87V21.8C18.56 20.84 22 16.84 22 12z" fill="#1877F2"/></svg>
-                                </a>
-                                <a class="social-item" href="{% if request.user.profile and request.user.profile.youtube %}{{ request.user.profile.youtube }}{% else %}https://youtube.com/yourchannel{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M23.5 6.2s-.2-1.6-.8-2.3c-.8-.9-1.7-.9-2.1-1C16.6 2.4 12 2.4 12 2.4h-.1s-4.6 0-8.5.5c-.4.1-1.2.1-2.1 1C.7 4.6.5 6.2.5 6.2S.2 8.1.2 10v.1c0 1.9.3 3.8.3 3.8s.2 1.6.8 2.3c.8.9 1.8.9 2.2 1 1.6.2 6.6.5 8.5.5h.1s4.6 0 8.5-.5c.4-.1 1.2-.1 2.1-1 .6-.7.8-2.3.8-2.3s.3-1.9.3-3.8v-.1c0-1.9-.3-3.8-.3-3.8zM9.75 15.02V8.98l6.02 3.02-6.02 3.02z" fill="#FF0000"/></svg>
-                                </a>
-                                <a class="social-item" href="{% if request.user.profile and request.user.profile.instagram %}{{ request.user.profile.instagram }}{% else %}https://instagram.com/yourprofile{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm5 6.2A4.8 4.8 0 1016.8 13 4.8 4.8 0 0012 8.2zM18.5 6.1a1.1 1.1 0 11-1.1-1.1 1.1 1.1 0 011.1 1.1z" fill="#000"/></svg>
-                                </a>
-                            </div>
-                        </div>
-                        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-                            <a class="btn secondary" href="{% url 'edit_profile' %}">Sửa hồ sơ</a>
-                            <a class="btn secondary" href="/accounts/password_change/">Đổi mật khẩu</a>
-                            <a class="btn secondary" href="/accounts/logout/">Đăng xuất</a>
-                        </div>
-                    {% else %}
-                        <p class="small">Bạn chưa đăng nhập.</p>
-                        <div style="display:flex;gap:8px"><a class="btn" href="{% url 'login' %}">Đăng nhập</a> <a class="btn secondary" href="{% url 'register' %}">Đăng ký</a></div>
-                    {% endif %}
-                
-               
+        </section>
+    </main>
 
-                <section class="box kawaii">
-                    <h3 class="kawaii-header">Gallery</h3>
-                    <div class="gallery-grid">
-                        {% for p in recent_posts %}
-                            {% if p.image %}
-                            <a href="{% url 'post_detail' slug=p.slug %}" class="gallery-item"><img src="{{ p.image.url }}" alt="{{ p.title }}" /></a>
-                            {% endif %}
-                        {% empty %}
-                            <div class="small">Chưa có ảnh.</div>
-                        {% endfor %}
+    <!-- Right Sidebar -->
+    <aside class="sidebar-right">
+        <!-- Quick Search Widget -->
+        <div class="box reveal">
+            <h3>🔍 Tìm kiếm nhanh</h3>
+            <div class="quick-search">
+                <form method="get" action="/" style="margin-bottom: 16px;">
+                    <div style="position: relative;">
+                        <input type="search" name="q" placeholder="Nhập từ khóa..." 
+                               style="width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 20px; background: var(--panel-2); color: var(--text); font-size: 14px;">
+                        <button type="submit" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: var(--gradient-primary); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">🔍</button>
                     </div>
-                </section>
-
-                <section class="box kawaii">
-                    <h3 class="kawaii-header">Tiện ích</h3>
-                    <div class="sticker-row" aria-hidden="true">✨ 🐱 🎀 🌸 💿 💌 🎧 🧸 🌈 🪄</div>
-                    <div class="player">
-                        <div class="player-cover"></div>
-                        <div class="player-meta">
-                            <div class="title">Not Allowed</div>
-                            <div class="by">Uploaded by</div>
-                        </div>
-                        <div class="player-controls">⏮️ ⏯️ ⏭️</div>
-                    </div>
-                </section>
-
-               
+                </form>
                 
-              
-            </aside>
-    </div>
-
-    <footer>
-        <div class="container">
-            <p class="small">&copy; BlogWeb thắng đẹp giai</p>
+                <!-- Popular Search Terms -->
+                <div class="popular-searches">
+                    <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">Từ khóa phổ biến:</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <a href="/?q=công nghệ" class="search-tag">Công nghệ</a>
+                        <a href="/?q=lập trình" class="search-tag">Lập trình</a>
+                        <a href="/?q=thiết kế" class="search-tag">Thiết kế</a>
+                        <a href="/?q=marketing" class="search-tag">Marketing</a>
+                        <a href="/?q=du lịch" class="search-tag">Du lịch</a>
+                    </div>
+                </div>
+            </div>
         </div>
-    </footer>
-    <script src="{% static 'Home/js/notifications-toggle.js' %}"></script>
+
+        <div class="box reveal">
+            <h3>🔥 Trending</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="padding: 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);">
+                    <div style="font-size: 12px; color: var(--muted);">#1 • Công nghệ</div>
+                    <div style="font-weight: 600;">AI và Tương lai</div>
+                </div>
+                <div style="padding: 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);">
+                    <div style="font-size: 12px; color: var(--muted);">#2 • Lifestyle</div>
+                    <div style="font-weight: 600;">Sống tối giản</div>
+                </div>
+                <div style="padding: 8px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);">
+                    <div style="font-size: 12px; color: var(--muted);">#3 • Design</div>
+                    <div style="font-weight: 600;">UI/UX Trends 2024</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box social-links reveal">
+            <h3>🌐 Kết nối</h3>
+            <div class="social-grid">
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #1877f2, #42a5f5);">📘</a>
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #1da1f2, #42a5f5);">🐦</a>
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #e1306c, #f56040);">📷</a>
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #ff0000, #ff4444);">📺</a>
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #0077b5, #0099d4);">💼</a>
+                <a href="#" class="social-item hover-rotate" style="background: linear-gradient(135deg, #333, #666);">⚫</a>
+            </div>
+        </div>
+
+        <div class="box reveal">
+            <h3>📊 Thống kê</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="small">Tổng bài viết</span>
+                    <span class="badge bg-primary">{{ recent_posts|length }}+</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="small">Lượt xem hôm nay</span>
+                    <span class="badge bg-warning">1.2K</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="small">Thành viên</span>
+                    <span class="badge bg-success">250+</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="box kawaii reveal">
+            <h3 class="kawaii-header">💖 Quote ngày</h3>
+            <blockquote style="margin: 0; padding: 12px; background: var(--panel-2); border-radius: 8px; border-left: 3px solid var(--link);">
+                <p style="margin: 0; font-style: italic;">"Thiết kế không chỉ là cái nhìn và cảm giác. Thiết kế là cách nó hoạt động."</p>
+                <cite style="font-size: 12px; color: var(--muted); margin-top: 8px; display: block;">- Steve Jobs</cite>
+            </blockquote>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
     {% if request.user.is_authenticated and request.user.is_staff and form %}
-    <script src="{% static 'Home/js/form-toggle.js' %}"></script>
-    <!-- GIF/Emoji pickers + toolbar handlers for home composer -->
-    <script src="{% static 'Home/js/gif-picker.js' %}"></script>
-    <script src="{% static 'Home/js/emoji-picker.js' %}"></script>
+      <script src="{% static 'Home/js/form-toggle.js' %}"></script>
+      <script src="{% static 'Home/js/gif-picker.js' %}"></script>
+      <script src="{% static 'Home/js/emoji-picker.js' %}"></script>
     {% endif %}
-        <script>
+    <script>
         // Render JS-driven profile blocks (avatar + social links)
         (function(){
             try{
@@ -343,7 +384,6 @@
                     el.appendChild(container);
                 });
             }catch(e){ console && console.error && console.error('profile-js error', e); }
-        })();
-        </script>
-</body>
-</html>
+    })();
+    </script>
+{% endblock %}

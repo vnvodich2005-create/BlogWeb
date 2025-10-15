@@ -1,0 +1,176 @@
+{% load static %}
+{% load notifications %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Blog{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'Home/css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+  <style>
+    /* Simple personal blog defaults */
+    .site-header{ position: sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--border); }
+    .site-header .container{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; }
+    .site-nav{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .site-main{ padding:16px 0 24px; }
+    .site-footer{ border-top:1px solid var(--border); padding:16px 0; color:var(--muted); }
+    
+    /* Search Form Styles */
+    .header-search {
+      flex: 1;
+      max-width: 400px;
+      margin: 0 16px;
+    }
+    
+    .search-form {
+      width: 100%;
+    }
+    
+    .search-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      border-radius: 25px;
+      overflow: hidden;
+      transition: all var(--transition-fast);
+    }
+    
+    .search-container:hover {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.1);
+    }
+    
+    .search-container:focus-within {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.2);
+      background: var(--panel);
+    }
+    
+    .search-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+    
+    .search-btn {
+      background: var(--gradient-primary);
+      border: none;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-radius: 0 23px 23px 0;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .search-btn:hover {
+      background: var(--gradient-secondary);
+      transform: scale(1.05);
+    }
+    
+    .search-icon {
+      font-size: 16px;
+      filter: drop-shadow(0 0 2px rgba(255,255,255,0.3));
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .site-header .container {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .header-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: 100%;
+        margin: 8px 0 0 0;
+      }
+      
+      .search-input {
+        font-size: 16px; /* Prevent zoom on iOS */
+      }
+    }
+  </style>
+</head>
+<body class="theme-pink-black{% if request.user.is_authenticated and request.user.is_staff %} admin-shift{% endif %}">
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo" style="margin:0"><a href="/">Blog</a></h1>
+      
+      <!-- Search Form -->
+      <div class="header-search">
+        <form method="get" action="/" class="search-form">
+          <div class="search-container">
+            <input type="search" name="q" placeholder="Tìm kiếm bài viết..." 
+                   value="{% if q %}{{ q }}{% endif %}" class="search-input">
+            <button type="submit" class="search-btn">
+              <span class="search-icon">🔍</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <nav class="site-nav">
+        <a href="/">Trang chủ</a>
+        <a href="{% url 'about' %}">Giới thiệu</a>
+        {% if request.user.is_authenticated %}
+          <div class="header-notifications">
+            {% notifications_count as count %}
+            <button id="notif-toggle" class="btn" aria-expanded="false">🔔
+              {% if count > 0 %}<span class="notif-badge">{{ count }}</span>{% endif %}
+            </button>
+            {% notifications_dropdown %}
+          </div>
+          {% if request.user.is_staff %}
+            <a href="{% url 'admin:index' %}" class="btn admin-btn hover-glow" 
+               style="background: var(--gradient-secondary); color: white; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; transition: all var(--transition-fast); border: 2px solid transparent;">
+              ⚙️ Quản lý
+            </a>
+          {% endif %}
+          <span class="small">Xin chào, {{ request.user.username }}</span>
+          <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn" style="padding:6px 8px">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Đăng nhập</a>
+          <a href="{% url 'register' %}">Đăng ký</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="small">&copy; BlogWeb thắng đẹp giai</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'Home/js/responsive-helper.js' %}"></script>
+  <script src="{% static 'Home/js/notifications-toggle.js' %}"></script>
+  <script src="{% static 'Home/js/scroll-animate.js' %}"></script>
+  <script src="{% static 'Home/js/modern-animations.js' %}"></script>
+  <script src="{% static 'Home/js/search-enhanced.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -32,16 +32,35 @@ def home(request):
         Post.objects.annotate(num_comments=Count('comments')).order_by('-num_comments', '-created_at')[:6]
     )
 
-    # basic search support via ?q=...
+    # Enhanced search support via ?q=...
     q = request.GET.get('q', '').strip()
+    search_type = request.GET.get('type', '').strip()
     search_results = None
+    
     if q:
-        search_results = (
-            Post.objects.filter(Q(title__icontains=q) | Q(content__icontains=q))
-            .select_related('category')
-            .annotate(num_comments=Count('comments'))
-            .order_by('-created_at')
-        )
+        # Base query with search terms
+        search_results = Post.objects.filter(
+            Q(title__icontains=q) | 
+            Q(content__icontains=q) |
+            Q(author_name__icontains=q) |
+            Q(category__name__icontains=q)
+        ).select_related('category').annotate(num_comments=Count('comments'))
+        
+        # Apply sorting based on search type
+        if search_type == 'recent':
+            search_results = search_results.order_by('-created_at')
+        elif search_type == 'popular':
+            search_results = search_results.order_by('-created_at')  # Could add view count later
+        elif search_type == 'discussed':
+            search_results = search_results.order_by('-num_comments', '-created_at')
+        else:
+            # Default: relevance-based (title matches first, then content)
+            search_results = search_results.extra(
+                select={
+                    'title_match': "CASE WHEN UPPER(title) LIKE UPPER(%s) THEN 1 ELSE 0 END",
+                },
+                select_params=[f'%{q}%']
+            ).order_by('-title_match', '-created_at')
     # For each category, grab up to 5 most recent posts (used elsewhere if needed)
     recent_by_category = {}
     for c in categories:
@@ -75,6 +94,11 @@ def home(request):
         "Home/HomeBlog.html",
         {"categories": categories, "recent_posts": recent_posts, "recent_by_category": recent_by_category, "search_results": search_results, "q": q, "top_commented": top_commented, "form": form},
     )
+
+
+def about(request):
+    """Simple About page with modern hero and sections."""
+    return render(request, "Home/about.html", {})
 
 
 def category_detail(request, slug: str):

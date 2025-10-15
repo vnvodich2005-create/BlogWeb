@@ -247,7 +247,7 @@
   // Reply links: open local reply form under the same group and @mention the author
   function setupReplyLinks(){
     document.addEventListener('click', function(e){
-      var link = e.target.closest('a[data-reply]');
+      var link = e.target.closest('[data-reply]');
       if(!link) return;
       e.preventDefault();
       var author = link.getAttribute('data-author') || 'Ẩn danh';

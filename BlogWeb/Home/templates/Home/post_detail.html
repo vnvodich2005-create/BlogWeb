@@ -1,135 +1,552 @@
+{% extends 'Home/base.html' %}
 {% load static user_extras %}
-{% load notifications %}
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ post.title }}</title>
-  <link rel="stylesheet" href="{% static 'Home/css/style.css' %}">
+
+{% block title %}{{ post.title }}{% endblock %}
+{% block extra_head %}
   <style>
+    /* ===== MODERN POST DETAIL STYLES ===== */
     /* Structural indent for grouped replies */
-    .replies{ margin-left: 68px; }
-    @media (max-width: 520px){ .replies{ margin-left: 44px; } }
+    .replies{ margin-left: 48px; }
+    @media (max-width: 520px){ .replies{ margin-left: 24px; } }
+
+    /* Modern minimalist post card with pink-black theme */
+    .post-card{ 
+      max-width: 800px; 
+      margin: 0 auto; 
+      background: var(--panel); 
+      border: 2px solid var(--border); 
+      border-radius: var(--card-radius); 
+      overflow: hidden; 
+      box-shadow: var(--soft-shadow);
+      transition: all var(--transition-fast);
+    }
+    
+    .post-card:hover {
+      box-shadow: var(--hover-shadow);
+      transform: translateY(-2px);
+    }
+    /* Modern header with gradient background */
+    .post-header{ 
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+      padding: 16px 20px; 
+      background: var(--panel-accent);
+      border-bottom: 2px solid var(--border);
+    }
+    
+    .post-header .avatar, .comment-item .avatar{ 
+      width: 48px; 
+      height: 48px; 
+      border-radius: 50%; 
+      border: 2px solid var(--border-hover); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: 800; 
+      background: var(--gradient-primary); 
+      color: white;
+      overflow: hidden;
+      transition: all var(--transition-fast);
+    }
+    
+    .post-header .avatar:hover {
+      transform: scale(1.1);
+      box-shadow: var(--glow-shadow);
+    }
+    
+    .post-header img, .comment-item img{ 
+      width: 100%; 
+      height: 100%; 
+      object-fit: cover; 
+      display: block; 
+    }
+    
+    .post-author{ flex: 1; }
+    .post-author .name{ 
+      font-weight: 800; 
+      font-size: 18px; 
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .post-author .meta{ 
+      color: var(--muted); 
+      font-size: 14px; 
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .post-kebab{ 
+      margin-left: auto; 
+      position: relative; 
+    }
+    
+    /* Minimalist post body */
+    .post-body{ 
+      padding: 24px; 
+      line-height: 1.7; 
+      background: var(--panel);
+    }
+    
+    /* Reduced image/GIF/video sizes to 35% */
+    .post-body img, .post-body video, .post-body .gif-container{ 
+      max-width: 35% !important; 
+      max-height: 300px;
+      border-radius: var(--border-radius-sm); 
+      display: block; 
+      margin: 16px 0;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    
+    .post-body img:hover, .post-body video:hover {
+      transform: scale(1.05);
+      border-color: var(--border-hover);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    /* Compact GIF styling */
+    .post-body .gif-container {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .post-body .gif-container::after {
+      content: 'GIF';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--gradient-primary);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    /* Modern action buttons */
+    .post-actions{ 
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+      padding: 16px 20px; 
+      border-top: 2px solid var(--border);
+      background: var(--panel-2);
+    }
+    
+    .post-actions .btn-action{ 
+      appearance: none; 
+      border: 2px solid transparent; 
+      background: var(--panel); 
+      padding: 12px 16px; 
+      border-radius: var(--border-radius-lg); 
+      cursor: pointer; 
+      font-weight: 600;
+      color: var(--text);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .post-actions .btn-action:hover{ 
+      background: var(--gradient-primary); 
+      color: white;
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .post-stats{ 
+      padding: 12px 20px; 
+      color: var(--muted); 
+      font-size: 14px; 
+      border-top: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Minimalist comments section */
+    .post-comments{ 
+      padding: 20px; 
+      background: var(--panel);
+    }
+    
+    .comment-item{ 
+      display: flex; 
+      gap: 12px; 
+      margin: 16px 0;
+      padding: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      transition: all var(--transition-fast);
+    }
+    
+    .comment-item:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--soft-shadow);
+    }
+    
+    .comment-item .bubble{ 
+      background: transparent; 
+      border: none; 
+      padding: 0; 
+      border-radius: 0; 
+      flex: 1;
+    }
+    
+    .comment-item .name{ 
+      font-weight: 800; 
+      margin-right: 8px; 
+      color: var(--link);
+      font-size: 16px;
+    }
+    
+    .comment-item .meta{ 
+      color: var(--muted); 
+      font-size: 13px; 
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    /* Modern comment actions */
+    .comment-actions{ 
+      display: flex; 
+      gap: 12px; 
+      margin-top: 12px; 
+      font-size: 14rem; 
+      color: var(--muted);
+    }
+    
+    .comment-actions .tool {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--border-radius-lg);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .comment-actions .tool:hover {
+      background: var(--gradient-primary);
+      color: white;
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+    
+    .comment-actions a{ 
+      color: inherit; 
+      text-decoration: none; 
+    }
+    
+    .comment-actions a:hover{ 
+      text-decoration: underline; 
+    }
+    
+    /* Composer styling */
+    .post-composer{ 
+      display: flex; 
+      gap: 16px; 
+      align-items: flex-start; 
+      padding: 20px; 
+      border-top: 2px solid var(--border);
+      background: var(--panel-accent);
+    }
+    .post-composer textarea{ 
+      width: 100%; 
+      min-height: 80px; 
+      border: 2px solid var(--border);
+      border-radius: var(--border-radius-sm);
+      padding: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 16px;
+      transition: all var(--transition-fast);
+    }
+    
+    .post-composer textarea:focus {
+      border-color: var(--link);
+      box-shadow: var(--glow-shadow);
+      outline: none;
+    }
+    
+    .toolbar-inline{ 
+      display: flex; 
+      gap: 8px; 
+      margin-bottom: 8px; 
+    }
+    
+    .toolbar-inline .tool {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--border-radius-sm);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .toolbar-inline .tool:hover {
+      background: var(--gradient-primary);
+      color: white;
+    }
+
+    /* Enhanced modern details */
+    .post-author .role-badge{ 
+      color: white;
+      background: var(--gradient-primary);
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-weight: 700; 
+      font-size: 12px;
+    }
+    
+    .ico-globe{ 
+      opacity: 0.7;
+      font-size: 14px;
+    }
+    
+    .content-wrap{ 
+      max-width: 100%; 
+      margin: 0;
+    }
+    
+    .title-banner{ 
+      margin: 0 0 24px 0; 
+      padding: 20px 24px; 
+      text-align: center; 
+      color: white;
+      border: none;
+      border-radius: var(--card-radius); 
+      background: var(--gradient-primary);
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: var(--soft-shadow);
+    }
+    /* Action layout improvements */
+    .post-actions .action-group{ 
+      display: flex; 
+      gap: 12px; 
+      justify-content: flex-start; 
+      flex: 1; 
+    }
+    
+    .post-actions .save{ 
+      margin-left: auto; 
+      background: var(--gradient-secondary) !important;
+    }
+    
+    /* Badge improvements */
+    .badge-new, .badge-author, .badge-gif, .badge-emoji {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    
+    .badge-author {
+      background: var(--gradient-primary);
+      color: white;
+    }
+    
+    .status-badge {
+      background: var(--gradient-secondary);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    
+    /* ===== RESPONSIVE ADJUSTMENTS ===== */
+    @media (max-width: 768px) {
+      .post-card {
+        margin: 0 8px;
+      }
+      
+      .post-body img, .post-body video, .post-body .gif-container {
+        max-width: 50% !important;
+      }
+      
+      .post-header {
+        padding: 12px 16px;
+      }
+      
+      .post-body {
+        padding: 16px;
+      }
+      
+      .title-banner {
+        font-size: 20px;
+        padding: 16px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .post-body img, .post-body video, .post-body .gif-container {
+        max-width: 70% !important;
+      }
+      
+      .post-actions {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .post-actions .action-group {
+        justify-content: center;
+      }
+      
+      .comment-item {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+    
+    /* ===== CONTENT IMPROVEMENTS ===== */
+    .post-content p {
+      margin-bottom: 16px;
+    }
+    
+    .post-content h1, .post-content h2, .post-content h3 {
+      color: var(--text);
+      margin: 24px 0 12px 0;
+      font-weight: 700;
+    }
+    
+    .post-content blockquote {
+      border-left: 4px solid var(--link);
+      padding-left: 16px;
+      margin: 16px 0;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    
+    .post-content code {
+      background: var(--panel-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: var(--link);
+    }
+    
+    .post-content pre {
+      background: var(--panel-2);
+      padding: 16px;
+      border-radius: var(--border-radius-sm);
+      overflow-x: auto;
+      margin: 16px 0;
+    }
   </style>
-  </head>
-<body>
-  <header id="topbar">
-    <div class="container">
-      <h1 class="logo"><a href="/">Blog</a></h1>
-      <nav class="main-nav">
-        <a href="{% url 'category_detail' slug=post.category.slug %}" class="btn secondary" onclick="if(history.length>1){history.back();return false;}" aria-label="Quay lại">← Quay lại</a>
-        <a href="/">Trang chủ</a>
-        <a href="{% url 'category_detail' slug=post.category.slug %}">{{ post.category.name }}</a>
-        {% if request.user.is_authenticated %}
-        <div class="header-notifications">
-          {% notifications_count as count %}
-          <button id="notif-toggle" class="btn" aria-expanded="false">🔔
-            {% if count > 0 %}
-              <span class="notif-badge">{{ count }}</span>
-            {% endif %}
-          </button>
-          {% notifications_dropdown %}
-        </div>
-        <form method="post" action="{% url 'logout' %}" style="display:inline">
-          {% csrf_token %}
-          <button type="submit" class="btn" style="padding:6px 8px">Đăng xuất</button>
-        </form>
-        {% else %}
-        <a href="{% url 'login' %}?next={% url 'post_detail' slug=post.slug %}">Đăng nhập</a>
-        {% endif %}
-      </nav>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 0 auto; padding: 20px;">
+  <!-- Modern breadcrumb -->
+  <nav class="reveal" style="margin-bottom: 20px; padding: 12px 20px; background: var(--panel-2); border-radius: var(--card-radius); border: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted);">
+      <a href="/" style="color: var(--link); text-decoration: none; font-weight: 600;">🏠 Trang chủ</a>
+      <span>→</span>
+      <a href="{% url 'category_detail' slug=post.category.slug %}" style="color: var(--link); text-decoration: none; font-weight: 600;">{{ post.category.name }}</a>
+      <span>→</span>
+      <span style="color: var(--text); font-weight: 600;">{{ post.title|truncatechars:30 }}</span>
     </div>
-  </header>
+  </nav>
 
-  <div class="container content post-page">
-    <main class="main">
-      <section class="thread-post full-bleed">
-        <div class="thread-header">
-          <h1 class="thread-title">
-            {{ post.title }}
-            {% if post.status %}
-              <span class="status-badge {{ post.status|status_badge_class }}" style="margin-left:8px;font-size:0.8rem;">{{ post.status|status_label }}</span>
-            {% endif %}
-            {% if post.created_at|is_recent %}
-              <span class="badge-new">New</span>
-            {% endif %}
-          </h1>
-          <div class="thread-meta">bởi <strong>{{ post.author_name }}</strong> &middot; {{ post.created_at|date:"Y-m-d H:i" }}
-            {% if post.content|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
-            {% if post.content|has_emoji %}<span class="badge-emoji" title="Có Emoji">Emoji</span>{% endif %}
-          </div>
-          {% if request.user.is_authenticated and request.user.username == post.author_name %}
-          <div class="kebab-menu" role="group" aria-label="Tùy chọn bài viết">
-            <button class="kebab-toggle" aria-haspopup="true" aria-expanded="false" title="Tùy chọn">⋮</button>
-            <div class="kebab-dropdown" role="menu">
-              <a role="menuitem" href="{% url 'post_edit' slug=post.slug %}">Sửa</a>
-              <a role="menuitem" class="danger" href="{% url 'post_delete' slug=post.slug %}">Xóa</a>
-            </div>
-          </div>
-          {% endif %}
-        </div>
-
-        <div class="thread-body">
-          <aside class="poster-col">
-            {% with user_obj=post.author_name|default_if_none:"" %}
-              {% if user_obj %}
-                {% with user_obj|user_by_username as u %}
-                  {% if u and u.profile.avatar %}
-                    <div class="avatar large"><img src="{{ u.profile.avatar.url }}" alt="{{ post.author_name }}"/></div>
-                    <div class="poster-name">{{ post.author_name }}</div>
-                    <div class="poster-sub">{{ u.profile.bio|default:"" }}</div>
-                  {% else %}
-                    <div class="avatar large">{{ post.author_name|slice:":1"|upper }}</div>
-                    <div class="poster-name">{{ post.author_name }}</div>
-                  {% endif %}
-                {% endwith %}
+  <article class="post-card reveal hover-lift animate-fade-scale">
+    <header class="post-header">
+      <div class="avatar">
+        {% with user_obj=post.author_name|default_if_none:"" %}
+          {% if user_obj %}
+            {% with user_obj|user_by_username as u %}
+              {% if u and u.profile.avatar %}
+                <img src="{{ u.profile.avatar.url }}" alt="{{ post.author_name }}"/>
               {% else %}
-                <div class="avatar large">{{ post.author_name|slice:":1"|upper }}</div>
-                <div class="poster-name">{{ post.author_name }}</div>
+                {{ post.author_name|slice:":1"|upper }}
               {% endif %}
             {% endwith %}
-          </aside>
-          <div class="content-col">
-            {% if post.image %}
-            <div class="post-image">
-              <img src="{{ post.image.url }}" alt="{{ post.title }}">
-            </div>
-            {% endif %}
-            <div class="post-content">{{ post.content|render_content }}</div>
-          </div>
+          {% else %}
+            {{ post.author_name|slice:":1"|upper }}
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div class="post-author">
+        <div class="name">{{ post.author_name }}</div>
+        <div class="meta">
+          {% with post.author_name|user_by_username as au %}
+            {% if au and au.is_staff %}<span class="role-badge">Quản trị viên</span> · {% endif %}
+          {% endwith %}
+          {{ post.created_at|timesince }} trước · <span class="ico-globe" aria-label="Công khai">🌐</span>
+          {% if post.status %} · <span class="status-badge {{ post.status|status_badge_class }}">{{ post.status|status_label }}</span>{% endif %}
+          {% if post.created_at|is_recent %} <span class="badge-new">New</span>{% endif %}
         </div>
-      </section>
+      </div>
+      {% if request.user.is_authenticated and request.user.username == post.author_name %}
+      <div class="post-kebab kebab-menu" role="group" aria-label="Tùy chọn bài viết">
+        <button class="kebab-toggle" aria-haspopup="true" aria-expanded="false" title="Tùy chọn">⋮</button>
+        <div class="kebab-dropdown" role="menu">
+          <a role="menuitem" href="{% url 'post_edit' slug=post.slug %}">Sửa</a>
+          <a role="menuitem" class="danger" href="{% url 'post_delete' slug=post.slug %}">Xóa</a>
+        </div>
+      </div>
+      {% endif %}
+    </header>
 
-      <section class="comments" style="margin-top:18px">
-        <h3>Bình luận ({{ comments|length }})</h3>
-        <div class="comments-list">
+    <div class="post-body">
+      <div class="content-wrap">
+        <div class="title-banner">{{ post.title }}</div>
+        <div class="post-content" style="font-size: 18px; line-height: 1.8; color: var(--text-secondary);">{{ post.content|render_content }}</div>
+      </div>
+      <div class="small" style="color:var(--muted);margin:6px 14px 0">
+        {% if post.content|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+        {% if post.content|has_emoji %}<span class="badge-emoji" title="Có Emoji">Emoji</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="post-actions" role="toolbar" aria-label="Tương tác bài viết">
+      <div class="action-group">
+        <button class="btn-action" data-like>👍 Thích</button>
+        <button class="btn-action" type="button" onclick="location.href='#comments'">💬 Bình luận</button>
+        <button class="btn-action" type="button">↗ Chia sẻ</button>
+      </div>
+      <button class="btn-action save" type="button">💾 Lưu</button>
+    </div>
+    <div class="post-stats">💬 {{ comments|length }} bình luận</div>
+
+    <div id="comments" class="post-comments">
+      {% if comments %}
           {% for c in comments %}
-          <div class="comment{% if c.name == post.author_name %} author{% endif %}" id="comment-{{ c.id }}">
-            <div class="poster-col small">
+          <div class="comment-item{% if c.name == post.author_name %} author{% endif %}" id="comment-{{ c.id }}">
+            <div class="avatar">
               {% with c.name|user_by_username as u %}
                 {% if u and u.profile.avatar %}
-                  <div class="avatar"><img src="{{ u.profile.avatar.url }}" alt="{{ c.name }}"/></div>
+                  <img src="{{ u.profile.avatar.url }}" alt="{{ c.name }}"/>
                 {% else %}
-                  <div class="avatar">{{ c.name|slice:":1"|upper }}</div>
+                  {{ c.name|slice:":1"|upper }}
                 {% endif %}
               {% endwith %}
             </div>
-            <div class="comment-body">
-              <div class="meta">
-                <span class="comment-number">#{{ forloop.counter }}</span>
-                <strong>{{ c.name }}</strong>
+            <div style="flex:1">
+              <div class="bubble">
+                <span class="name">{{ c.name }}</span>
                 {% if c.name == post.author_name %}<span class="badge badge-author" title="Chủ thớt">Chủ thớt</span>{% endif %}
-                &middot; {{ c.created_at|date:"Y-m-d H:i" }}
-                {% if c.created_at|is_recent %}<span class="badge-new">New</span>{% endif %}
-                {% if c.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+                <div class="comment-content" style="margin-top:4px">{{ c.body|render_content }}</div>
               </div>
-              <div class="comment-content">{{ c.body|render_content }}</div>
-              <div class="post-actions">
-                <a class="action-link" href="#">Report</a>
-                <a class="action-link" href="#" data-like>Ưng</a>
-                <a class="action-link" href="#" data-quote data-comment-id="{{ c.id }}" data-author="{{ c.name }}">Quote</a>
-                <a class="action-link" href="#" data-reply data-author="{{ c.name }}">Reply</a>
+              <div class="meta">{{ c.created_at|date:"Y-m-d H:i" }} {% if c.created_at|is_recent %}<span class="badge-new">New</span>{% endif %} {% if c.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}</div>
+              <div class="comment-actions">
+                <button type="button" class="tool" data-like>Thích</button>
+                <button type="button" class="tool" data-quote data-comment-id="{{ c.id }}" data-author="{{ c.name }}">Trích dẫn</button>
+                <button type="button" class="tool" data-reply data-author="{{ c.name }}">Trả lời</button>
+                <button type="button" class="tool" data-report>Báo cáo</button>
               </div>
               {% if request.user.is_authenticated %}
                 {% if request.user.username == post.author_name or request.user.username == c.name %}
@@ -141,42 +558,40 @@
 
               <div class="replies">
                 {% for r in c.replies.all %}
-                <div class="comment reply{% if r.name == post.author_name %} author{% endif %}" id="comment-{{ r.id }}">
-                  <div class="poster-col small">
+                <div class="comment-item reply{% if r.name == post.author_name %} author{% endif %}" id="comment-{{ r.id }}">
+                  <div class="avatar">
                     {% with r.name|user_by_username as ru %}
                       {% if ru and ru.profile.avatar %}
-                        <div class="avatar"><img src="{{ ru.profile.avatar.url }}" alt="{{ r.name }}"/></div>
+                        <img src="{{ ru.profile.avatar.url }}" alt="{{ r.name }}"/>
                       {% else %}
-                        <div class="avatar">{{ r.name|slice:":1"|upper }}</div>
+                        {{ r.name|slice:":1"|upper }}
                       {% endif %}
                     {% endwith %}
                   </div>
-                  <div class="comment-body">
-                    <div class="meta">
-                      <strong>{{ r.name }}</strong>
+                  <div style="flex:1">
+                    <div class="bubble">
+                      <span class="name">{{ r.name }}</span>
                       {% if r.name == post.author_name %}<span class="badge badge-author" title="Chủ thớt">Chủ thớt</span>{% endif %}
-                      &middot; {{ r.created_at|date:"Y-m-d H:i" }}
-                      {% if r.created_at|is_recent %}<span class="badge-new">New</span>{% endif %}
-                      {% if r.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}
+                      <div class="comment-content" style="margin-top:4px">{{ r.body|render_content }}</div>
                     </div>
-                    <div class="comment-content">{{ r.body|render_content }}</div>
-                    <div class="post-actions">
-                      <a class="action-link" href="#">Report</a>
-                      <a class="action-link" href="#" data-like>Ưng</a>
-                      <a class="action-link" href="#" data-quote data-comment-id="{{ r.id }}" data-author="{{ r.name }}">Quote</a>
-                      <a class="action-link" href="#" data-reply data-author="{{ r.name }}">Reply</a>
+                    <div class="meta">{{ r.created_at|date:"Y-m-d H:i" }} {% if r.created_at|is_recent %}<span class="badge-new">New</span>{% endif %} {% if r.body|has_gif %}<span class="badge-gif" title="Có ảnh GIF">GIF</span>{% endif %}</div>
+                    <div class="comment-actions">
+                      <button type="button" class="tool" data-like>Thích</button>
+                      <button type="button" class="tool" data-quote data-comment-id="{{ r.id }}" data-author="{{ r.name }}">Trích dẫn</button>
+                      <button type="button" class="tool" data-reply data-author="{{ r.name }}">Trả lời</button>
+                      <button type="button" class="tool" data-report>Báo cáo</button>
                     </div>
                   </div>
                 </div>
                 {% endfor %}
 
                 {% if request.user.is_authenticated %}
-                <details class="reply-toggle">
+                <details class="reply-toggle" style="margin-top:6px">
                   <summary class="visually-hidden">Trả lời</summary>
                   <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="parent_id" value="{{ c.id }}" />
-                    <div class="comment-form">
+                    <div class="comment-form" style="margin-top:6px">
                       <div class="comment-composer">
                         {{ form.non_field_errors }}
                         <div class="composer-left">
@@ -184,7 +599,7 @@
                         </div>
                         <div class="composer-body">
                           <label class="small visually-hidden">Nội dung</label>
-                          <div class="composer-toolbar" aria-hidden="true" style="margin-bottom:6px">
+                          <div class="composer-toolbar toolbar-inline" aria-hidden="true">
                             <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
                             <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
                           </div>
@@ -206,58 +621,46 @@
           {% endfor %}
         </div>
 
-        <hr />
-        {% if request.user.is_authenticated %}
-        <div class="comment new-comment">
-          <div class="poster-col small">
-            {% with request.user as u %}
-              {% if u.profile.avatar %}
-                <div class="avatar"><img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}"/></div>
-              {% else %}
-                <div class="avatar">{{ u.username|slice:":1"|upper }}</div>
-              {% endif %}
-            {% endwith %}
-          </div>
-          <div class="comment-body">
-            <form method="post" id="comment-form">
-              {% csrf_token %}
-              <div class="comment-form">
-                <div class="comment-composer">
-                  {{ form.non_field_errors }}
-                  <div class="composer-left">
-                    <!-- avatar sits in the poster-col column -->
-                  </div>
-                  <div class="composer-body">
-                    <label class="small visually-hidden">Bình luận</label>
-                    <div class="composer-toolbar" aria-hidden="true" style="margin-bottom:6px">
-                      <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
-                      <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
-                    </div>
-                    {{ form.body }}
-                  </div>
-                  <div class="composer-actions">
-                    <button type="submit" class="btn primary btn-send">Gửi</button>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-        {% else %}
-        <p class="small">Bạn phải <a href="{% url 'login' %}?next={% url 'post_detail' slug=post.slug %}">đăng nhập</a> để bình luận. Hoặc <a href="{% url 'register' %}">đăng ký</a>.</p>
-        {% endif %}
-      </section>
-    </main>
-  </div>
+      {% else %}
+        <p class="excerpt">Chưa có bình luận.</p>
+      {% endif %}
 
-  <footer>
-    <div class="container">
-      <p class="small">&copy; BlogWeb thắng đẹp giai</p>
+      {% if request.user.is_authenticated %}
+      <div class="post-composer">
+        <div class="avatar">
+          {% with request.user as u %}
+            {% if u.profile.avatar %}
+              <img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}"/>
+            {% else %}
+              {{ u.username|slice:":1"|upper }}
+            {% endif %}
+          {% endwith %}
+        </div>
+        <form method="post" id="comment-form" style="flex:1">
+          {% csrf_token %}
+          <div class="composer-body">
+            <label class="small visually-hidden">Bình luận</label>
+            <div class="composer-toolbar toolbar-inline" aria-hidden="true">
+              <button type="button" class="tool" data-action="gif" title="Chèn GIF">GIF</button>
+              <button type="button" class="tool" data-action="emoji" title="Chèn Emoji">😀</button>
+            </div>
+            {{ form.body }}
+          </div>
+          <div class="composer-actions" style="margin-top:6px">
+            <button type="submit" class="btn primary btn-send">Gửi</button>
+          </div>
+        </form>
+      </div>
+      {% else %}
+        <p class="small" style="padding:8px 14px">Bạn phải <a href="{% url 'login' %}?next={% url 'post_detail' slug=post.slug %}">đăng nhập</a> để bình luận. Hoặc <a href="{% url 'register' %}">đăng ký</a>.</p>
+      {% endif %}
     </div>
-  </footer>
+  </article>
+</div>
+{% endblock %}
+
+{% block extra_js %}
   <script src="{% static 'Home/js/gif-picker.js' %}"></script>
   <script src="{% static 'Home/js/emoji-picker.js' %}"></script>
   <script src="{% static 'Home/js/post-ui.js' %}"></script>
-  <script src="{% static 'Home/js/notifications-toggle.js' %}"></script>
-</body>
-</html>
+{% endblock %}

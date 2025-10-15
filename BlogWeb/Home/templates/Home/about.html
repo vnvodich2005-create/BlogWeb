@@ -1,0 +1,356 @@
+{% extends 'Home/base.html' %}
+{% load static %}
+
+{% block title %}💖 Giới thiệu - Blog Thắng Đẹp Giai{% endblock %}
+
+{% block content %}
+<!-- Modern About Page với Pink & Black Theme -->
+<div class="container" style="max-width: 1000px; margin: 0 auto;">
+  
+  <!-- Hero Section với Background Image -->
+  <section class="hero-about reveal" style="position: relative; border-radius: var(--card-radius); padding: 80px 40px; text-align: center; margin-bottom: 40px; overflow: hidden; min-height: 500px; display: flex; align-items: center; justify-content: center;">
+    
+    <!-- Background Image Container -->
+    <!-- 
+    ✨ HƯỚNG DẪN THÊM ẢNH BACKGROUND:
+    - Thay thế 'var(--gradient-primary)' bằng: background-image: url('đường_dẫn_ảnh_của_bạn.jpg');
+    - Ví dụ: background-image: url('{% static "Home/images/hero-bg.jpg" %}');
+    - Hoặc: background-image: url('/media/hero-background.jpg');
+    - Ảnh nên có kích thước tối thiểu 1200x600px để đảm bảo chất lượng
+    -->
+    <div class="hero-background" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--gradient-primary); background-size: cover; background-position: center; background-repeat: no-repeat; z-index: 1;">
+      <!-- Overlay để đảm bảo text dễ đọc trên ảnh -->
+      <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(255,105,180,0.3)); z-index: 2;"></div>
+    </div>
+    
+    <!-- Decorative Elements -->
+{% load static %}
+
+<div style="
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('{% static "Home/images/bg.png" %}') center/cover no-repeat;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 3;
+  animation: floating 20s ease-in-out infinite;
+"></div>
+
+
+    <!-- Hero Content -->
+    <div style="position: relative; z-index: 4; color: white;">
+      <!-- Avatar với khung đẹp -->
+      <div class="hero-avatar animate-fade-scale" style="margin: 0 auto 32px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 4px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 56px; box-shadow: 0 12px 48px rgba(0,0,0,0.3), 0 0 0 8px rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+        👨‍💻
+      </div>
+      
+      <!-- Main Title với hiệu ứng -->
+      <h1 class="typing-effect" style="margin: 0 0 20px; font-size: 42px; font-weight: 900; text-shadow: 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3); letter-spacing: 1px;">
+        🌸 Xin chào, tôi là Thắng! 🌸
+      </h1>
+      
+      <!-- Subtitle với background -->
+      <p class="text-shimmer" style="margin: 0 0 40px; font-size: 22px; opacity: 0.95; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.6; background: rgba(255,255,255,0.1); padding: 16px 24px; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);">
+        Chào mừng bạn đến với thế giới blog của tôi - nơi chia sẻ những câu chuyện thú vị về cuộc sống, công nghệ và những trải nghiệm đáng nhớ! ✨
+      </p>
+      
+      <!-- Stats với design đẹp hơn -->
+      <div style="display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-bottom: 40px;">
+        <div class="stat-item animate-pulse-pink" style="text-align: center; background: rgba(255,255,255,0.1); padding: 16px 20px; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); min-width: 100px;">
+          <div style="font-size: 36px; font-weight: 900; margin-bottom: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">50+</div>
+          <div style="font-size: 14px; opacity: 0.9; font-weight: 600;">Bài viết</div>
+        </div>
+        <div class="stat-item animate-pulse-pink" style="animation-delay: 0.2s; text-align: center; background: rgba(255,255,255,0.1); padding: 16px 20px; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); min-width: 100px;">
+          <div style="font-size: 36px; font-weight: 900; margin-bottom: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">1.2K</div>
+          <div style="font-size: 14px; opacity: 0.9; font-weight: 600;">Lượt xem</div>
+        </div>
+        <div class="stat-item animate-pulse-pink" style="animation-delay: 0.4s; text-align: center; background: rgba(255,255,255,0.1); padding: 16px 20px; border-radius: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); min-width: 100px;">
+          <div style="font-size: 36px; font-weight: 900; margin-bottom: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">250+</div>
+          <div style="font-size: 14px; opacity: 0.9; font-weight: 600;">Người theo dõi</div>
+        </div>
+      </div>
+      
+      <!-- Call to Action với style mới -->
+      <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+        <a href="#social" class="btn-hero hover-lift" style="background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.3); padding: 12px 28px; border-radius: 25px; text-decoration: none; font-weight: 700; font-size: 16px; backdrop-filter: blur(10px); transition: all var(--transition-fast); display: inline-flex; align-items: center; gap: 8px;">
+          🌐 Kết nối với tôi
+        </a>
+        <a href="#contact" class="btn-hero hover-lift" style="background: rgba(255,105,180,0.2); color: white; border: 2px solid rgba(255,105,180,0.4); padding: 12px 28px; border-radius: 25px; text-decoration: none; font-weight: 700; font-size: 16px; backdrop-filter: blur(10px); transition: all var(--transition-fast); display: inline-flex; align-items: center; gap: 8px;">
+          💌 Liên hệ ngay
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Social Media Section -->
+  <section class="reveal hover-lift" style="background: var(--gradient-secondary); color: white; border-radius: var(--card-radius); padding: 40px; text-align: center; margin-bottom: 32px;">
+    <h2 style="margin: 0 0 20px; font-size: 28px; font-weight: 800;">🌐 Kết nối với chúng tôi</h2>
+    <p style="margin: 0 0 32px; font-size: 18px; opacity: 0.9;">
+      Theo dõi chúng tôi trên các nền tảng xã hội để không bỏ lỡ những nội dung mới nhất!
+    </p>
+    
+    <!-- Social Icons Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 20px; max-width: 600px; margin: 0 auto;">
+      
+      <!-- Facebook -->
+      <a href="https://facebook.com/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: all var(--transition-fast);">
+          📘
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">Facebook</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- Instagram -->
+      <a href="https://instagram.com/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          📷
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">Instagram</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- YouTube -->
+      <a href="https://youtube.com/@blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #ff0000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          📺
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">YouTube</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- Twitter/X -->
+      <a href="https://twitter.com/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #1da1f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          🐦
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">Twitter</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- TikTok -->
+      <a href="https://tiktok.com/@blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: linear-gradient(45deg, #ff0050, #00f2ea); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          🎵
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">TikTok</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- LinkedIn -->
+      <a href="https://linkedin.com/company/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 5; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #0077b5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          💼
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">LinkedIn</div>
+        <div style="font-size: 12px; opacity: 0.8;">Blog Company</div>
+      </a>
+
+      <!-- Telegram -->
+      <a href="https://t.me/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #229ED9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          ✈️
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">Telegram</div>
+        <div style="font-size: 12px; opacity: 0.8;">@blogthangdepgiai</div>
+      </a>
+
+      <!-- Discord -->
+      <a href="https://discord.gg/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 7; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #5865F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          🎮
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">Discord</div>
+        <div style="font-size: 12px; opacity: 0.8;">Blog Community</div>
+      </a>
+
+      <!-- GitHub -->
+      <a href="https://github.com/blogthangdepgiai" target="_blank" rel="noopener noreferrer" 
+         class="social-platform hover-rotate" 
+         style="--i: 8; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: var(--card-radius); text-decoration: none; color: white; transition: all var(--transition-fast);">
+        <div style="width: 48px; height: 48px; background: #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+          👨‍💻
+        </div>
+        <div style="font-weight: 600; font-size: 14px;">GitHub</div>
+        <div style="font-size: 12px; opacity: 0.8;">Open Source</div>
+      </a>
+      
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="reveal" style="background: var(--panel); border: 2px solid var(--border); border-radius: var(--card-radius); padding: 40px; text-align: center;">
+    <h2 class="text-gradient" style="margin: 0 0 20px; font-size: 28px;">💌 Liên hệ trực tiếp</h2>
+    <p style="margin: 0 0 24px; color: var(--text-secondary); font-size: 18px;">
+      Có ý tưởng hay muốn hợp tác? Chúng tôi luôn sẵn sàng lắng nghe!
+    </p>
+    <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+      <a href="mailto:contact@blogthangdepgiai.com" class="btn primary hover-glow">
+        📧 Email
+      </a>
+      <a href="tel:+84123456789" class="btn secondary hover-lift">
+        📞 Điện thoại
+      </a>
+      <a href="#" class="btn secondary hover-lift">
+        💬 Để lại tin nhắn
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- Floating Elements & Custom Styles -->
+<style>
+/* Hero Section với Background Image */
+.hero-about {
+  position: relative;
+}
+
+.hero-about .hero-avatar {
+  transition: all var(--transition-medium);
+}
+
+.hero-about .hero-avatar:hover {
+  transform: scale(1.15) rotate(10deg);
+  box-shadow: 0 20px 60px rgba(255, 105, 180, 0.5), 0 0 0 12px rgba(255,255,255,0.2) !important;
+}
+
+/* Floating Animation cho decorative elements */
+@keyframes floating {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(1deg); }
+  50% { transform: translateY(-5px) rotate(-1deg); }
+  75% { transform: translateY(-15px) rotate(0.5deg); }
+}
+
+/* Hero Buttons */
+.btn-hero:hover {
+  background: rgba(255,255,255,0.25) !important;
+  border-color: rgba(255,255,255,0.5) !important;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* Stat Items Animation */
+.stat-item:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 8px 32px rgba(255, 105, 180, 0.4);
+}
+
+/* Social Platform Hover Effects */
+.social-platform:hover {
+  background: rgba(255,255,255,0.2) !important;
+  transform: translateY(-4px) scale(1.05);
+}
+
+.social-platform > div:first-child {
+  transition: all var(--transition-fast);
+}
+
+.social-platform:hover > div:first-child {
+  transform: scale(1.1);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-about {
+    padding: 60px 20px !important;
+    min-height: 400px !important;
+  }
+  
+  .hero-about h1 {
+    font-size: 32px !important;
+  }
+  
+  .hero-about p {
+    font-size: 18px !important;
+    padding: 12px 16px !important;
+  }
+  
+  .hero-about .hero-avatar {
+    width: 100px !important;
+    height: 100px !important;
+    font-size: 40px !important;
+  }
+  
+  div[style*="gap: 48px"] {
+    gap: 24px !important;
+  }
+  
+  .stat-item {
+    min-width: 80px !important;
+    padding: 12px 16px !important;
+  }
+  
+  .stat-item div:first-child {
+    font-size: 28px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-about h1 {
+    font-size: 28px !important;
+  }
+  
+  div[style*="gap: 20px"] {
+    gap: 12px !important;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .btn-hero {
+    width: 200px;
+    text-align: center;
+  }
+}
+
+/* Floating Elements */
+@media (min-width: 768px) {
+  .about-page::before {
+    content: '💖✨🌸💫🎀💕';
+    position: fixed;
+    top: 20%;
+    left: -50px;
+    font-size: 24px;
+    letter-spacing: 20px;
+    transform: rotate(-90deg);
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  .about-page::after {
+    content: '🌟💎🎨🚀📝💡';
+    position: fixed;
+    top: 60%;
+    right: -50px;
+    font-size: 20px;
+    letter-spacing: 15px;
+    transform: rotate(90deg);
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+</style>
+
+{% endblock %}
